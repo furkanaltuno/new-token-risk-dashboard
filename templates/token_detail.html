@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}{{ token.name }} - Token Detail{% endblock %}
+
+{% block content %}
+    <a class="back-link" href="{{ url_for('dashboard') }}">&larr; Back to Dashboard</a>
+
+    <section class="page-header">
+        <h1>{{ token.name }} <span class="token-symbol-large">{{ token.symbol }}</span></h1>
+        {% if check %}
+            <span class="badge badge-large {{ check.risk_level | risk_class }}">{{ check.risk_level }}</span>
+        {% endif %}
+    </section>
+
+    <section class="detail-grid">
+        <div class="detail-card">
+            <h2>Basic Information</h2>
+            <table class="kv-table">
+                <tr><th>Network</th><td>{{ token.chain_id }}</td></tr>
+                <tr><th>Contract Address</th><td class="mono">{{ token.token_address }}</td></tr>
+                <tr><th>Pair Address</th><td class="mono">{{ token.pair_address or "Not available" }}</td></tr>
+                <tr><th>First Seen</th><td>{{ token.first_seen_at }}</td></tr>
+            </table>
+        </div>
+
+        <div class="detail-card">
+            <h2>Market Data</h2>
+            {% if market %}
+                <table class="kv-table">
+                    <tr><th>Price</th><td>{{ market.price_usd | price }}</td></tr>
+                    <tr><th>Liquidity</th><td>{{ market.liquidity_usd | currency }}</td></tr>
+                    <tr><th>24h Volume</th><td>{{ market.volume_24h | currency }}</td></tr>
+                    <tr><th>Buys (24h)</th><td>{{ market.buys_24h if market.buys_24h is not none else "Not available" }}</td></tr>
+                    <tr><th>Sells (24h)</th><td>{{ market.sells_24h if market.sells_24h is not none else "Not available" }}</td></tr>
+                    <tr><th>Price Change (24h)</th><td>{{ market.price_change_24h | percent }}</td></tr>
+                    <tr><th>Token Age</th><td>{{ market.token_age_minutes | age }}</td></tr>
+                </table>
+            {% else %}
+                <p class="empty-state">No market data available yet.</p>
+            {% endif %}
+        </div>
+
+        <div class="detail-card">
+            <h2>Security Data (GoPlus)</h2>
+            {% if security %}
+                <table class="kv-table">
+                    <tr><th>Honeypot</th><td>{{ security.is_honeypot | flag_value }}</td></tr>
+                    <tr><th>Mintable</th><td>{{ security.is_mintable | flag_value }}</td></tr>
+                    <tr><th>Buy Tax</th><td>{{ (security.buy_tax * 100) | percent if security.buy_tax is not none else "Not available" }}</td></tr>
+                    <tr><th>Sell Tax</th><td>{{ (security.sell_tax * 100) | percent if security.sell_tax is not none else "Not available" }}</td></tr>
+                    <tr><th>Transfer Pausable</th><td>{{ security.is_transfer_pausable | flag_value }}</td></tr>
+                    <tr><th>Blacklist Function</th><td>{{ security.is_blacklisted | flag_value }}</td></tr>
+                    <tr><th>Hidden Owner</th><td>{{ security.hidden_owner | flag_value }}</td></tr>
+                    <tr><th>Owner Address</th><td class="mono">{{ security.owner_address or "Not available" }}</td></tr>
+                    <tr><th>Creator Ownership</th><td>{{ security.creator_percent | percent }}</td></tr>
+                    <tr><th>Top Holders Ownership</th><td>{{ security.top_holders_percent | percent }}</td></tr>
+                    <tr><th>Holder Count</th><td>{{ security.holder_count if security.holder_count is not none else "Not available" }}</td></tr>
+                    <tr><th>Open Source</th><td>{{ security.is_open_source | flag_value }}</td></tr>
+                    <tr><th>Proxy Contract</th><td>{{ security.is_proxy | flag_value }}</td></tr>
+                    <tr><th>Trading Restrictions</th><td>{{ security.trading_restrictions or "Not available" }}</td></tr>
+                </table>
+            {% else %}
+                <p class="empty-state">No security data available for this token.</p>
+            {% endif %}
+        </div>
+
+        <div class="detail-card">
+            <h2>Risk Breakdown</h2>
+            {% if check %}
+                <table class="kv-table">
+                    <tr><th>Contract Risk</th><td>{{ check.contract_risk }} / 50</td></tr>
+                    <tr><th>Market Risk</th><td>{{ check.market_risk }} / 30</td></tr>
+                    <tr><th>Distribution Risk</th><td>{{ check.distribution_risk }} / 20</td></tr>
+                    <tr><th>Total Risk Score</th><td><strong>{{ check.total_risk_score }} / 100</strong></td></tr>
+                    <tr><th>Risk Level</th><td><span class="badge {{ check.risk_level | risk_class }}">{{ check.risk_level }}</span></td></tr>
+                    <tr><th>Last Analysis</th><td>{{ check.checked_at }}</td></tr>
+                </table>
+            {% else %}
+                <p class="empty-state">This token has not been analyzed yet.</p>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="detail-card">
+        <h2>Main Risk Factors</h2>
+        {% if flags %}
+            <ul class="risk-flag-list">
+                {% for flag in flags %}
+                    <li><span class="flag-category">[{{ flag.category }}]</span> {{ flag.description }} (+{{ flag.score_effect }})</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty-state">No risk factors were triggered for this token.</p>
+        {% endif %}
+    </section>
+
+    {% if token.pair_address %}
+        <p>
+            <a class="btn btn-secondary" target="_blank" rel="noopener noreferrer"
+               href="https://dexscreener.com/{{ token.chain_id }}/{{ token.pair_address }}">
+                View on DEX Screener
+            </a>
+        </p>
+    {% endif %}
+
+    <p class="disclaimer">
+        This is a technical risk classification based on third-party API data and predefined rules.
+        It does not provide financial advice and cannot guarantee that a token is safe.
+    </p>
+{% endblock %}

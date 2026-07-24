@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - New Token Risk Dashboard{% endblock %}
+
+{% block content %}
+    <section class="page-header">
+        <h1>Dashboard</h1>
+        <form method="post" action="{{ url_for('refresh') }}">
+            <button type="submit" class="btn btn-primary">Refresh Data</button>
+        </form>
+    </section>
+
+    {% if use_sample_data %}
+        <div class="flash flash-info">Sample data mode is enabled. Showing demo data instead of live API results.</div>
+    {% endif %}
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <span class="stat-label">Total Tokens</span>
+            <span class="stat-value">{{ stats.total_tokens }}</span>
+        </div>
+        <div class="stat-card risk-low">
+            <span class="stat-label">Low Risk</span>
+            <span class="stat-value">{{ stats.low_risk }}</span>
+        </div>
+        <div class="stat-card risk-medium">
+            <span class="stat-label">Medium Risk</span>
+            <span class="stat-value">{{ stats.medium_risk }}</span>
+        </div>
+        <div class="stat-card risk-high">
+            <span class="stat-label">High Risk</span>
+            <span class="stat-value">{{ stats.high_risk }}</span>
+        </div>
+        <div class="stat-card risk-critical">
+            <span class="stat-label">Critical Risk</span>
+            <span class="stat-value">{{ stats.critical_risk }}</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Last Updated</span>
+            <span class="stat-value stat-value-small">{{ stats.last_updated or "Never" }}</span>
+        </div>
+    </section>
+
+    <section class="filters-panel">
+        <form method="get" action="{{ url_for('dashboard') }}" class="filters-form">
+            <div class="filter-group">
+                <label for="search">Token name or symbol</label>
+                <input type="text" id="search" name="search" value="{{ selected_search }}" placeholder="e.g. DOGE">
+            </div>
+
+            <div class="filter-group">
+                <label for="network">Network</label>
+                <select id="network" name="network">
+                    <option value="">All networks</option>
+                    {% for chain in chains %}
+                        <option value="{{ chain }}" {% if chain == selected_network %}selected{% endif %}>{{ chain }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="risk_level">Risk Level</label>
+                <select id="risk_level" name="risk_level">
+                    <option value="">All risk levels</option>
+                    {% for level in risk_levels %}
+                        <option value="{{ level }}" {% if level == selected_risk_level %}selected{% endif %}>{{ level }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="min_liquidity">Minimum Liquidity (USD)</label>
+                <input type="number" id="min_liquidity" name="min_liquidity" value="{{ selected_min_liquidity or '' }}" min="0" step="100">
+            </div>
+
+            <div class="filter-group">
+                <label for="sort">Sort By</label>
+                <select id="sort" name="sort">
+                    <option value="newest" {% if selected_sort == "newest" %}selected{% endif %}>Newest</option>
+                    <option value="highest_risk" {% if selected_sort == "highest_risk" %}selected{% endif %}>Highest Risk</option>
+                    <option value="lowest_risk" {% if selected_sort == "lowest_risk" %}selected{% endif %}>Lowest Risk</option>
+                    <option value="highest_liquidity" {% if selected_sort == "highest_liquidity" %}selected{% endif %}>Highest Liquidity</option>
+                    <option value="highest_volume" {% if selected_sort == "highest_volume" %}selected{% endif %}>Highest Volume</option>
+                </select>
+            </div>
+
+            <div class="filter-group filter-actions">
+                <button type="submit" class="btn btn-secondary">Apply Filters</button>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-link">Reset</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="table-panel">
+        {% if tokens %}
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Token</th>
+                            <th>Network</th>
+                            <th>Price</th>
+                            <th>Liquidity</th>
+                            <th>24h Volume</th>
+                            <th>Age</th>
+                            <th>Risk Score</th>
+                            <th>Risk Level</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for token in tokens %}
+                            <tr>
+                                <td>
+                                    <div class="token-cell">
+                                        <span class="token-name">{{ token.name }}</span>
+                                        <span class="token-symbol">{{ token.symbol }}</span>
+                                    </div>
+                                </td>
+                                <td>{{ token.chain_id }}</td>
+                                <td>{{ token.price_usd | price }}</td>
+                                <td>{{ token.liquidity_usd | currency }}</td>
+                                <td>{{ token.volume_24h | currency }}</td>
+                                <td>{{ token.token_age_minutes | age }}</td>
+                                <td>{{ token.total_risk_score }}/100</td>
+                                <td><span class="badge {{ token.risk_level | risk_class }}">{{ token.risk_level }}</span></td>
+                                <td><a class="btn btn-small" href="{{ url_for('token_detail', token_id=token.token_id) }}">View Details</a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No tokens found. Click "Refresh Data" to fetch the latest tokens.</p>
+        {% endif %}
+    </section>
+{% endblock %}

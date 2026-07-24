@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis History - New Token Risk Dashboard{% endblock %}
+
+{% block content %}
+    <section class="page-header">
+        <h1>Analysis History</h1>
+    </section>
+
+    <section class="filters-panel">
+        <form method="get" action="{{ url_for('history') }}" class="filters-form">
+            <div class="filter-group">
+                <label for="token">Token name or symbol</label>
+                <input type="text" id="token" name="token" value="{{ selected_token }}" placeholder="e.g. DOGE">
+            </div>
+
+            <div class="filter-group">
+                <label for="risk_level">Risk Level</label>
+                <select id="risk_level" name="risk_level">
+                    <option value="">All risk levels</option>
+                    {% for level in risk_levels %}
+                        <option value="{{ level }}" {% if level == selected_risk_level %}selected{% endif %}>{{ level }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="date_from">From Date</label>
+                <input type="date" id="date_from" name="date_from" value="{{ selected_date_from }}">
+            </div>
+
+            <div class="filter-group">
+                <label for="date_to">To Date</label>
+                <input type="date" id="date_to" name="date_to" value="{{ selected_date_to }}">
+            </div>
+
+            <div class="filter-group filter-actions">
+                <button type="submit" class="btn btn-secondary">Apply Filters</button>
+                <a href="{{ url_for('history') }}" class="btn btn-link">Reset</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="stats-grid stats-grid-compact">
+        <div class="stat-card">
+            <span class="stat-label">Total Checks</span>
+            <span class="stat-value">{{ summary.total_checks or 0 }}</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Average Risk Score</span>
+            <span class="stat-value">{{ "%.1f"|format(summary.avg_score) if summary.avg_score is not none else "0" }}</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Highest Risk Score</span>
+            <span class="stat-value">{{ summary.max_score if summary.max_score is not none else "0" }}</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Lowest Risk Score</span>
+            <span class="stat-value">{{ summary.min_score if summary.min_score is not none else "0" }}</span>
+        </div>
+    </section>
+
+    <section class="table-panel">
+        {% if rows %}
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Token</th>
+                            <th>Analysis Date</th>
+                            <th>Liquidity</th>
+                            <th>24h Volume</th>
+                            <th>Risk Score</th>
+                            <th>Risk Level</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                            <tr>
+                                <td>
+                                    <div class="token-cell">
+                                        <span class="token-name">{{ row.name }}</span>
+                                        <span class="token-symbol">{{ row.symbol }}</span>
+                                    </div>
+                                </td>
+                                <td>{{ row.checked_at }}</td>
+                                <td>{{ row.liquidity_usd | currency }}</td>
+                                <td>{{ row.volume_24h | currency }}</td>
+                                <td>{{ row.total_risk_score }}/100</td>
+                                <td><span class="badge {{ row.risk_level | risk_class }}">{{ row.risk_level }}</span></td>
+                                <td><a class="btn btn-small" href="{{ url_for('token_detail', token_id=row.token_id) }}">View Details</a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No analysis history found for the selected filters.</p>
+        {% endif %}
+    </section>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}About & Methodology - New Token Risk Dashboard{% endblock %}
+
+{% block content %}
+    <section class="page-header">
+        <h1>About &amp; Methodology</h1>
+    </section>
+
+    <section class="detail-card">
+        <h2>Project Purpose</h2>
+        <p>
+            New Token Risk Dashboard monitors newly listed tokens and trading pairs from DEX Screener
+            and combines that market data with smart-contract security indicators from GoPlus Security.
+            The result is an explainable, rule-based technical risk score for each token, aimed at
+            helping users quickly spot common warning signs in new token launches.
+        </p>
+    </section>
+
+    <section class="detail-card">
+        <h2>Data Sources</h2>
+        <ul>
+            <li><strong>DEX Screener API</strong> - token profiles, trading pairs, price, liquidity, volume and transaction counts.</li>
+            <li><strong>GoPlus Security API</strong> - smart contract security indicators such as honeypot detection, taxes and ownership data.</li>
+        </ul>
+    </section>
+
+    <section class="detail-card">
+        <h2>How the Risk Score Works</h2>
+        <p>
+            Every token receives three sub-scores that are added together into a single total risk score
+            between 0 and 100. The score is fully rule-based - no machine learning is involved - so every
+            point can be traced back to a specific, explainable rule.
+        </p>
+        <table class="kv-table">
+            <tr><th>Contract Risk</th><td>Maximum 50 points</td></tr>
+            <tr><th>Market Risk</th><td>Maximum 30 points</td></tr>
+            <tr><th>Distribution Risk</th><td>Maximum 20 points</td></tr>
+        </table>
+
+        <table class="kv-table">
+            <tr><th>0 - 24</th><td><span class="badge risk-low">Low Technical Risk</span></td></tr>
+            <tr><th>25 - 49</th><td><span class="badge risk-medium">Medium Technical Risk</span></td></tr>
+            <tr><th>50 - 74</th><td><span class="badge risk-high">High Technical Risk</span></td></tr>
+            <tr><th>75 - 100</th><td><span class="badge risk-critical">Critical Technical Risk</span></td></tr>
+        </table>
+    </section>
+
+    <section class="detail-card">
+        <h2>Contract Risk Rules (max 50 points)</h2>
+        <ul>
+            <li>Honeypot detected: +40</li>
+            <li>Token is mintable: +10</li>
+            <li>Sell tax above 10%: +10</li>
+            <li>Buy tax above 10%: +5</li>
+            <li>Trading can be paused: +10</li>
+            <li>Blacklist functionality exists: +10</li>
+            <li>Hidden owner detected: +10</li>
+            <li>Source code is not open source: +5</li>
+            <li>Proxy contract detected: +5</li>
+        </ul>
+    </section>
+
+    <section class="detail-card">
+        <h2>Market Risk Rules (max 30 points)</h2>
+        <ul>
+            <li>Liquidity below $5,000: +20</li>
+            <li>Liquidity between $5,000 and $20,000: +10</li>
+            <li>Token age below 30 minutes: +5</li>
+            <li>24-hour volume is extremely low: +5</li>
+            <li>Price increase above 300%: +5</li>
+            <li>Sell count is significantly higher than buy count: +5</li>
+        </ul>
+    </section>
+
+    <section class="detail-card">
+        <h2>Distribution Risk Rules (max 20 points)</h2>
+        <ul>
+            <li>Creator owns more than 20% of supply: +15</li>
+            <li>Top holders own more than 70% of supply: +15</li>
+            <li>Holder count below 50: +5</li>
+        </ul>
+    </section>
+
+    <section class="detail-card">
+        <h2>Technical Limitations</h2>
+        <ul>
+            <li>Third-party APIs may return incomplete or delayed data; missing fields are shown as "Not available".</li>
+            <li>GoPlus Security does not support every blockchain network; on unsupported networks security data cannot be shown.</li>
+            <li>Risk rules are static thresholds and cannot capture every possible scam pattern.</li>
+            <li>Market conditions can change within seconds, faster than the dashboard refreshes.</li>
+        </ul>
+    </section>
+
+    <section class="detail-card disclaimer-box">
+        <h2>Disclaimer</h2>
+        <p>
+            This application provides a technical risk classification based on third-party API data and
+            predefined rules. It does not provide financial advice and cannot guarantee that a token is safe.
+        </p>
+    </section>
+{% endblock %}

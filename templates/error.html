@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Error - New Token Risk Dashboard{% endblock %}
+
+{% block content %}
+    <section class="detail-card error-box">
+        <h1>Something went wrong</h1>
+        <p>{{ message or "An unexpected error occurred." }}</p>
+        <a class="btn btn-secondary" href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+    </section>
+{% endblock %}
